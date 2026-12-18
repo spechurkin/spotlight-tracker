@@ -15,13 +15,23 @@ export function getPlayerCharacterAssignments(users = []) {
 }
 
 export function getPlayerCharacterActors(actors = [], users = [], locale = undefined) {
-    const assignments = getPlayerCharacterAssignments(users);
+    const players = [...(users ?? [])].filter((user) => !user?.isGM);
+    const assignments = getPlayerCharacterAssignments(players);
 
     return [...(actors ?? [])]
-        .filter((actor) => assignments.has(String(actor?.id ?? "")))
-        .sort((left, right) => String(left?.name ?? "").localeCompare(String(right?.name ?? ""), locale))
-        .map((actor) => ({
-            actor,
-            playerNames: assignments.get(String(actor.id)) ?? []
-        }));
+        .map((actor) => {
+            const actorId = String(actor?.id ?? "");
+            const playerNames = [...(assignments.get(actorId) ?? [])];
+            let eligible = assignments.has(actorId);
+            for (const player of players) {
+                if (!actor?.testUserPermission?.(player, "OWNER")) continue;
+                eligible = true;
+                const name = String(player?.name ?? "").trim();
+                if (name && !playerNames.includes(name)) playerNames.push(name);
+            }
+            return {actor, playerNames, eligible};
+        })
+        .filter(({eligible}) => eligible)
+        .sort((left, right) => String(left.actor?.name ?? "").localeCompare(String(right.actor?.name ?? ""), locale))
+        .map(({actor, playerNames}) => ({actor, playerNames}));
 }

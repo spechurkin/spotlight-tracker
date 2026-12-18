@@ -7,7 +7,7 @@ table time each character receives during a session.
 
 ## Features
 
-- select characters assigned to player users, regardless of the game system;
+- select characters assigned to players or owned by them, regardless of the game system;
 - hand off the spotlight by clicking a portrait or pressing **Next**;
 - configure a spotlight countdown from 1 second to 180 minutes;
 - accurately track time actually used based on Foundry server timestamps;
@@ -23,9 +23,9 @@ table time each character receives during a session.
 
 1. Click the dedicated character-in-the-spotlight control in the left scene
    toolbar, or open the tracker from the module settings.
-2. Assign a character to each player user in Foundry, then click **Roster** and
-   select the characters you need. NPCs and actors available to players only
-   through Owner permission do not appear in this list.
+2. Assign a character to a player or grant them Owner permission, then click
+   **Roster** and select the characters you need. Player-owned NPCs may also
+   appear and can be left unselected.
 3. Set the slot duration in minutes and seconds, then click **Apply**.
 4. Click the first character's portrait to start the countdown.
 5. Hand off the focus to the next character by clicking their portrait or
