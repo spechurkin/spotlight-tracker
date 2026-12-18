@@ -15,7 +15,7 @@
       },
       "ManageRoster": {
         "Name": "Tracker roster",
-        "Hint": "Choose which assigned player characters should have their spotlight time tracked.",
+        "Hint": "Choose which player-controlled characters should have their spotlight time tracked.",
         "Label": "Configure roster"
       }
     },
@@ -70,7 +70,7 @@
       "MoveUp": "Move character up in the order",
       "MoveDown": "Move character down in the order",
       "EmptyTitle": "The roster is empty",
-      "EmptyHint": "Choose the assigned player characters to track in this session.",
+      "EmptyHint": "Choose the player-controlled characters to track in this session.",
       "AddCharacters": "Choose characters",
       "Export": "To chat",
       "Archive": "End session",
@@ -89,12 +89,12 @@
     "Roster": {
       "Title": "Tracker Roster",
       "Heading": "Session characters",
-      "Hint": "Only characters assigned to non-GM users are shown. Existing order is preserved and new characters are appended alphabetically.",
+      "Hint": "Characters assigned to or owned by non-GM users are shown. Existing order is preserved and new characters are appended alphabetically.",
       "Search": "Search by name, type, or player…",
       "SelectAll": "Select all",
       "SelectNone": "Clear selection",
-      "PlayerCharacter": "Assigned player character",
-      "NoActors": "No non-GM user has an assigned character.",
+      "PlayerCharacter": "Player-controlled character",
+      "NoActors": "No characters are assigned to or owned by a player.",
       "Save": "Save roster"
     },
     "Export": {
