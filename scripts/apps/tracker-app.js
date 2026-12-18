@@ -413,9 +413,12 @@ export class SpotlightTrackerApplication extends HandlebarsApplicationMixin(Appl
     }));
   }
 
-  defaultSessionTitle(timestamp) {
-    return format("Tracker.DefaultSessionTitle", { date: this.formatDate(timestamp) });
-  }
+    defaultSessionTitle(worldTime) {
+        const date = this.formatWorldDate(worldTime);
+        return date
+            ? format("Tracker.DefaultSessionTitle", {date})
+            : localize("Tracker.DefaultSessionTitleWithoutDate");
+    }
 
   formatDate(timestamp) {
     const value = Number(timestamp);

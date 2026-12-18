@@ -39,6 +39,7 @@
       "Kicker": "Игровое время персонажей",
       "SessionTitle": "Название сессии",
       "DefaultSessionTitle": "Сессия {date}",
+      "DefaultSessionTitleWithoutDate": "Сессия",
       "DeletedActor": "Удалённый персонаж",
       "RemovedFromRoster": "вне состава",
       "TotalHint": "Суммарное время, записанное для всех персонажей",

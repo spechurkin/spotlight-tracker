@@ -39,6 +39,7 @@
       "Kicker": "Character table time",
       "SessionTitle": "Session title",
       "DefaultSessionTitle": "Session {date}",
+      "DefaultSessionTitleWithoutDate": "Session",
       "DeletedActor": "Deleted character",
       "RemovedFromRoster": "off roster",
       "TotalHint": "Total time recorded across all characters",
