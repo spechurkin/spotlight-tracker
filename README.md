@@ -1,45 +1,47 @@
 # 🇬🇧 Spotlight Tracker | 🇷🇺 Трекер спотлайта
 
-[English](README.en.md) | **Русский**
+**English** | [Русский](README.ru.md)
 
-Самостоятельный системонезависимый модуль для Foundry VTT 13 и 14, который считает,
-сколько игрового времени получает каждый персонаж за сессию.
+A standalone, system-agnostic module for Foundry VTT 13 and 14 that tracks how much
+table time each character receives during a session.
 
-## Возможности
+## Features
 
-- выбор персонажей, назначенных пользователям-игрокам, без привязки к конкретной игровой системе;
-- передача спотлайта кликом по портрету или кнопкой «Следующий»;
-- настраиваемый обратный таймер спотлайта от 1 секунды до 180 минут;
-- точный подсчёт реально использованного времени по серверным меткам Foundry;
-- пауза, продолжение, перезапуск таймера и уведомление об истечении времени;
-- доля общего времени и количество передач спотлайта для каждого персонажа;
-- сохранение состояния мира при закрытии окна и синхронизация между клиентами;
-- режим просмотра для игроков, который мастер может отключить;
-- изменение порядка персонажей прямо в основном окне;
-- архив последних 20 сессий и публикация таблицы текущей сессии в чат;
-- русская и английская локализации.
+- select characters assigned to player users, regardless of the game system;
+- hand off the spotlight by clicking a portrait or pressing **Next**;
+- configure a spotlight countdown from 1 second to 180 minutes;
+- accurately track time actually used based on Foundry server timestamps;
+- pause, resume, restart the timer, and receive a notification when time runs out;
+- see each character's share of the total time and number of spotlight turns;
+- preserve world state when the window is closed and synchronize it between clients;
+- let players view the tracker, with an option for the GM to disable access;
+- reorder characters directly in the main window;
+- keep an archive of the last 20 sessions and post the current session table to chat;
+- use the module in English or Russian.
 
-## Использование
+## Usage
 
-1. Нажмите отдельную кнопку с персонажем в лучах в левом списке инструментов
-  сцены либо откройте трекер из настроек модуля.
-2. Назначьте каждому пользователю-игроку персонажа в Foundry, затем нажмите
-  «Состав» и выберите нужных персонажей. NPC и актёры, доступные игрокам только
-  по правам владельца, в этот список не попадают.
-3. Задайте длительность слота в минутах и секундах и нажмите «Применить».
-4. Кликните по портрету первого персонажа. Начнётся обратный отсчёт.
-5. Передавайте фокус следующему персонажу кликом или кнопкой «Следующий» — для
-  него таймер начнётся с полной заданной длительности.
-6. Нажмите «В чат», чтобы опубликовать текущую статистику в виде таблицы.
-7. В конце игры нажмите «Завершить сессию», чтобы сохранить результат в истории.
+1. Click the dedicated character-in-the-spotlight control in the left scene
+   toolbar, or open the tracker from the module settings.
+2. Assign a character to each player user in Foundry, then click **Roster** and
+   select the characters you need. NPCs and actors available to players only
+   through Owner permission do not appear in this list.
+3. Set the slot duration in minutes and seconds, then click **Apply**.
+4. Click the first character's portrait to start the countdown.
+5. Hand off the focus to the next character by clicking their portrait or
+   pressing **Next**. Their timer starts from the full configured duration.
+6. Click **Post to Chat** to publish the current statistics as a table.
+7. At the end of the game, click **End Session** to save the results to the
+   session history.
 
-Удаление персонажа из состава не стирает уже записанное за текущую сессию
-время: строка останется в статистике с пометкой «вне состава». Если удалить
-активного персонажа, таймер безопасно встанет на паузу.
+Removing a character from the roster does not erase time already recorded for
+them during the current session. Their row remains in the statistics and is
+marked as **outside the roster**. If you remove the active character, the timer
+pauses safely.
 
-## Макросы и API
+## Macros and API
 
-После загрузки мира доступен API модуля:
+The module API is available after the world has loaded:
 
 ```js
 game.modules.get("spotlight-tracker").api.open();
@@ -47,17 +49,17 @@ game.modules.get("spotlight-tracker").api.focus(actorId);
 game.modules.get("spotlight-tracker").api.next();
 game.modules.get("spotlight-tracker").api.pause();
 game.modules.get("spotlight-tracker").api.start();
-game.modules.get("spotlight-tracker").api.setTimer(300); // пять минут
+game.modules.get("spotlight-tracker").api.setTimer(300); // five minutes
 game.modules.get("spotlight-tracker").api.resetTimer();
 ```
 
-Все изменяющие состояние методы выполняются только от имени мастера.
+Only the GM can invoke methods that change the tracker state.
 
-## Основа проекта
+## Project background
 
-Идея аудита фокуса и подход к синхронизации вдохновлены
+The focus-auditing concept and synchronization approach were inspired by
 [dmicher Spotlight Tools](https://github.com/dkubrow-dev/dmicher-spotlight-tools).
-Этот модуль написан с нуля именно для учёта игрового времени персонажей в
-Foundry VTT 13/14; исходные изображения, звуки и файлы кода не копировались.
+This module was written from scratch specifically to track character table time
+in Foundry VTT 13/14. No original images, sounds, or source code files were copied.
 
-Лицензия: MIT. Дополнительная атрибуция приведена в [NOTICE.md](NOTICE.md).
+License: MIT. See [NOTICE.md](NOTICE.md) for additional attribution.
