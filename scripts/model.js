@@ -6,11 +6,12 @@ import {
     STATE_VERSION
 } from "./constants.js";
 
-export function createSession(now = Date.now(), id = "") {
+export function createSession(now = Date.now(), id = "", worldTime = null) {
     return {
         id: String(id || ""),
         title: "",
         createdAt: finiteTimestamp(now, Date.now()),
+        createdWorldTime: finiteTimestampOrNull(worldTime),
         running: false,
         activeActorId: null,
         segmentStartedAt: null,
@@ -19,18 +20,18 @@ export function createSession(now = Date.now(), id = "") {
     };
 }
 
-export function createState(now = Date.now(), sessionId = "") {
+export function createState(now = Date.now(), sessionId = "", worldTime = null) {
     return {
         version: STATE_VERSION,
         revision: 0,
         timerDurationMs: DEFAULT_TIMER_DURATION_MS,
         roster: [],
-        session: createSession(now, sessionId),
+        session: createSession(now, sessionId, worldTime),
         history: []
     };
 }
 
-export function normalizeState(rawState, now = Date.now()) {
+export function normalizeState(rawState, now = Date.now(), worldTime = null) {
     const raw = isObject(rawState) ? rawState : {};
     const timerDurationMs = normalizeTimerDuration(raw.timerDurationMs);
     const roster = normalizeRoster(raw.roster);
@@ -92,6 +93,8 @@ export function normalizeState(rawState, now = Date.now()) {
             id: String(rawSession.id || ""),
             title: normalizeTitle(rawSession.title),
             createdAt: finiteTimestamp(rawSession.createdAt, now),
+            createdWorldTime: finiteTimestampOrNull(rawSession.createdWorldTime)
+                ?? finiteTimestampOrNull(worldTime),
             running,
             activeActorId,
             segmentStartedAt: running ? segmentStartedAt : null,
@@ -102,8 +105,8 @@ export function normalizeState(rawState, now = Date.now()) {
     };
 }
 
-export function transition(rawState, action, now = Date.now()) {
-    const state = normalizeState(rawState, now);
+export function transition(rawState, action, now = Date.now(), worldTime = null) {
+    const state = normalizeState(rawState, now, worldTime);
     const type = String(action?.type ?? "");
     const payload = action?.payload ?? {};
 
@@ -139,10 +142,10 @@ export function transition(rawState, action, now = Date.now()) {
             moveParticipant(state, payload.actorId, payload.direction);
             break;
         case "RESET":
-            resetSession(state, now, payload.sessionId, {keepTitle: true});
+            resetSession(state, now, payload.sessionId, worldTime, {keepTitle: true});
             break;
         case "ARCHIVE":
-            archiveSession(state, now, payload.sessionId);
+            archiveSession(state, now, payload.sessionId, worldTime);
             break;
         case "REMOVE_HISTORY":
             state.history = state.history.filter((item) => item.id !== String(payload.id ?? ""));
@@ -152,7 +155,7 @@ export function transition(rawState, action, now = Date.now()) {
     }
 
     state.revision += 1;
-    return normalizeState(state, now);
+    return normalizeState(state, now, worldTime);
 }
 
 export function getEntryElapsed(session, actorId, now = Date.now()) {
@@ -183,7 +186,7 @@ export function getTimerRemaining(rawState, now = Date.now()) {
     return Math.max(0, Math.round(remaining));
 }
 
-export function getSessionSnapshot(rawSession, now = Date.now()) {
+export function getSessionSnapshot(rawSession, now = Date.now(), worldTime = null) {
     const syntheticRoster = Object.entries(rawSession?.entries ?? {}).map(([actorId, entry]) => ({
         actorId,
         name: entry?.name,
@@ -197,7 +200,7 @@ export function getSessionSnapshot(rawSession, now = Date.now()) {
         timerDurationMs: syntheticDuration,
         roster: syntheticRoster,
         session: rawSession
-    }, now).session;
+    }, now, worldTime).session;
     const entries = Object.entries(session.entries)
         .map(([actorId, entry]) => ({
             actorId,
@@ -213,7 +216,9 @@ export function getSessionSnapshot(rawSession, now = Date.now()) {
         id: session.id,
         title: session.title,
         createdAt: session.createdAt,
+        createdWorldTime: session.createdWorldTime,
         endedAt: finiteTimestamp(now, Date.now()),
+        endedWorldTime: finiteTimestampOrNull(worldTime),
         totalMs: entries.reduce((total, entry) => total + entry.elapsedMs, 0),
         entries
     };
@@ -352,22 +357,22 @@ function moveParticipant(state, actorId, direction) {
     [state.roster[index], state.roster[nextIndex]] = [state.roster[nextIndex], state.roster[index]];
 }
 
-function resetSession(state, now, sessionId, {keepTitle = false} = {}) {
+function resetSession(state, now, sessionId, worldTime, {keepTitle = false} = {}) {
     const title = keepTitle ? state.session.title : "";
-    state.session = createSession(now, sessionId);
+    state.session = createSession(now, sessionId, worldTime);
     state.session.title = title;
     for (const participant of state.roster) {
         state.session.entries[participant.actorId] = normalizeEntry(participant);
     }
 }
 
-function archiveSession(state, now, sessionId) {
-    const snapshot = getSessionSnapshot(state.session, now);
+function archiveSession(state, now, sessionId, worldTime) {
+    const snapshot = getSessionSnapshot(state.session, now, worldTime);
     if (snapshot.entries.length) {
         state.history = [snapshot, ...state.history.filter((item) => item.id !== snapshot.id)]
             .slice(0, HISTORY_LIMIT);
     }
-    resetSession(state, now, sessionId);
+    resetSession(state, now, sessionId, worldTime);
 }
 
 function normalizeRoster(rawRoster) {
@@ -414,7 +419,9 @@ function normalizeHistory(rawHistory) {
             id: String(rawItem.id || ""),
             title: normalizeTitle(rawItem.title),
             createdAt: finiteTimestamp(rawItem.createdAt, 0),
+            createdWorldTime: finiteTimestampOrNull(rawItem.createdWorldTime),
             endedAt: finiteTimestamp(rawItem.endedAt, 0),
+            endedWorldTime: finiteTimestampOrNull(rawItem.endedWorldTime),
             totalMs: entries.reduce((total, entry) => total + entry.elapsedMs, 0),
             entries
         });

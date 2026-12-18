@@ -32,13 +32,14 @@
       "InvalidTimer": "Укажите таймер от 1 секунды до 180 минут. Поле секунд должно быть от 0 до 59.",
       "TimerExpired": "Время персонажа «{character}» истекло.",
       "NothingToArchive": "В текущей сессии ещё нет записанного времени.",
-      "NothingToExport": "В текущей сессии пока нечего экспортировать."
+      "NothingToExport": "В текущей сессии пока нечего отправлять в чат."
     },
     "Tracker": {
       "Title": "Трекер спотлайта",
       "Kicker": "Игровое время персонажей",
       "SessionTitle": "Название сессии",
       "DefaultSessionTitle": "Сессия {date}",
+      "DefaultSessionTitleWithoutDate": "Сессия",
       "DeletedActor": "Удалённый персонаж",
       "RemovedFromRoster": "вне состава",
       "TotalHint": "Суммарное время, записанное для всех персонажей",
@@ -71,7 +72,7 @@
       "EmptyTitle": "Состав пока пуст",
       "EmptyHint": "Выберите назначенных игрокам персонажей для этой игровой сессии.",
       "AddCharacters": "Выбрать персонажей",
-      "Export": "CSV",
+      "Export": "В чат",
       "Archive": "Завершить сессию",
       "Reset": "Сбросить",
       "ConfirmResetTitle": "Сбросить текущую сессию?",
@@ -98,10 +99,10 @@
     },
     "Export": {
       "Character": "Персонаж",
-      "TimeSeconds": "Время (секунды)",
       "Time": "Время",
-      "Share": "Доля (%)",
-      "Activations": "Передач спотлайта"
+      "Share": "Доля",
+      "Activations": "Фокус",
+      "Total": "Всего"
     }
   }
 }

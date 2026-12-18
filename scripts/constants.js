@@ -6,7 +6,7 @@ export const SETTINGS = Object.freeze({
     playersCanView: "playersCanView"
 });
 
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
 export const HISTORY_LIMIT = 20;
 export const TICK_INTERVAL_MS = 500;
 export const DEFAULT_TIMER_DURATION_MS = 5 * 60 * 1000;

@@ -1,4 +1,4 @@
-<form class="spotlight-tracker-shell" autocomplete="off">
+<section class="spotlight-tracker-shell">
     <header class="spotlight-session-header">
         <div class="spotlight-session-heading">
             <span class="spotlight-kicker">{{localize "spotlight-tracker.Tracker.Kicker"}}</span>
@@ -174,7 +174,7 @@
         {{localize "spotlight-tracker.Tracker.Recorded"}}: <strong data-total-elapsed>{{totalElapsed}}</strong>
     </span>
         <button type="button" data-action="export" {{#unless hasParticipants}}disabled{{/unless}}>
-            <i class="fas fa-file-csv" aria-hidden="true"></i>
+            <i class="fas fa-message" aria-hidden="true"></i>
             {{localize "spotlight-tracker.Tracker.Export"}}
         </button>
         {{#if canEdit}}
@@ -201,7 +201,7 @@
                         <header>
                             <div>
                                 <strong>{{displayTitle}}</strong>
-                                <span>{{endedAtText}} · {{totalElapsed}}</span>
+                                <span>{{#if endedAtText}}{{endedAtText}} · {{/if}}{{totalElapsed}}</span>
                             </div>
                             {{#if ../canEdit}}
                                 <button type="button" data-action="remove-history" data-history-id="{{id}}"
@@ -220,4 +220,4 @@
             </div>
         </details>
     {{/if}}
-</form>
+</section>

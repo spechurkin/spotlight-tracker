@@ -26,6 +26,7 @@ export class SpotlightStore {
             hint: `${MODULE_ID}.Settings.PlayersCanView.Hint`,
             onChange: () => {
                 this.notify();
+                void ui.controls?.initialize?.();
                 ui.controls?.render?.(true);
             }
         });
@@ -51,7 +52,7 @@ export class SpotlightStore {
 
     activate() {
         const stored = game.settings.get(MODULE_ID, SETTINGS.state);
-        const state = normalizeState(stored, this.now());
+        const state = normalizeState(stored, this.now(), this.worldTime());
         const needsInitialization = !state.session.id;
         const needsMigration = Number(stored?.version) !== state.version;
         if (needsInitialization) state.session.id = this.createId();
@@ -68,7 +69,7 @@ export class SpotlightStore {
     }
 
     getState() {
-        return normalizeState(this.state, this.now());
+        return normalizeState(this.state, this.now(), this.worldTime());
     }
 
     canView() {
@@ -91,9 +92,11 @@ export class SpotlightStore {
             actionPayload.sessionId = this.createId();
         }
 
-        const latest = normalizeState(game.settings.get(MODULE_ID, SETTINGS.state), this.now());
+        const now = this.now();
+        const worldTime = this.worldTime();
+        const latest = normalizeState(game.settings.get(MODULE_ID, SETTINGS.state), now, worldTime);
         if (!latest.session.id && this.state.session.id) latest.session.id = this.state.session.id;
-        const next = transition(latest, {type, payload: actionPayload}, this.now());
+        const next = transition(latest, {type, payload: actionPayload}, now, worldTime);
         await game.settings.set(MODULE_ID, SETTINGS.state, next);
         this.setLocalState(next);
         game.socket.emit(SOCKET_CHANNEL, {type: "refresh", revision: next.revision});
@@ -105,14 +108,18 @@ export class SpotlightStore {
     }
 
     setLocalState(rawState) {
-        this.state = normalizeState(rawState, this.now());
+        this.state = normalizeState(rawState, this.now(), this.worldTime());
         this.notify();
     }
 
     receiveSocket(payload) {
         if (payload?.type !== "refresh") return;
         window.setTimeout(() => {
-            const incoming = normalizeState(game.settings.get(MODULE_ID, SETTINGS.state), this.now());
+            const incoming = normalizeState(
+                game.settings.get(MODULE_ID, SETTINGS.state),
+                this.now(),
+                this.worldTime()
+            );
             if (incoming.revision < this.state.revision) return;
             this.state = incoming;
             this.notify();
@@ -132,6 +139,13 @@ export class SpotlightStore {
     now() {
         const serverTime = Number(game.time?.serverTime);
         return Number.isFinite(serverTime) ? serverTime : Date.now();
+    }
+
+    worldTime() {
+        const value = game.time?.worldTime;
+        if (value === null || value === undefined || value === "") return null;
+        const worldTime = Number(value);
+        return Number.isFinite(worldTime) ? worldTime : null;
     }
 
     createId() {
