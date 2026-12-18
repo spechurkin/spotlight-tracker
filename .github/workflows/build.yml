@@ -1,0 +1,92 @@
+name: Build module
+
+on:
+  push:
+    tags:
+      - '1.*.*'
+      - '2.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Validate tag and sync manifest
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [[ ! "$version" =~ ^[12]\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ || "$TAG" != "$version" ]]; then
+            echo "Tag $TAG must match the stable 1.x.x or 2.x.x version in package.json: $version" >&2
+            exit 1
+          fi
+          release_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$version"
+          jq --arg version "$version" --arg release_url "$release_url" \
+            '(.download | contains("[version]")) as $download_has_placeholder |
+             walk(if type == "string" then gsub("\\[version\\]"; $version) else . end) |
+             .version = $version | .manifest = ($release_url + "/module.json") |
+             if $download_has_placeholder then . else .download = ($release_url + "/spotlight-tracker.zip") end' \
+            module.json > module.json.tmp
+          mv module.json.tmp module.json
+
+      - name: Check and test
+        run: |
+          npm run check
+          npm test
+
+      - name: Validate Foundry release token
+        env:
+          FOUNDRY_RELEASE: ${{ secrets.FOUNDRY_RELEASE }}
+        run: |
+          if [[ -z "$FOUNDRY_RELEASE" ]]; then
+            echo "Missing FOUNDRY_RELEASE repository secret" >&2
+            exit 1
+          fi
+
+      - name: Package module
+        run: |
+          zip -r spotlight-tracker.zip module.json README.md README.ru.md LICENSE NOTICE.md lang scripts styles templates \
+            -i 'module.json' 'README.md' 'README.ru.md' 'LICENSE' 'NOTICE.md' 'lang/*.json' 'scripts/*.js' 'styles/*.css' 'templates/*.hbs'
+
+      - name: Upload build
+        uses: actions/upload-artifact@v7
+        with:
+          name: spotlight-tracker-${{ github.ref_name }}
+          path: spotlight-tracker.zip
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --title "Release $TAG"
+            gh release upload "$TAG" module.json spotlight-tracker.zip --clobber
+          else
+            gh release create "$TAG" module.json spotlight-tracker.zip \
+              --verify-tag --title "Release $TAG" --generate-notes
+          fi
+
+      - name: Publish Foundry package
+        env:
+          FOUNDRY_RELEASE: ${{ secrets.FOUNDRY_RELEASE }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          notes="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG"
+          payload=$(jq --arg notes "$notes" \
+            '{id, release: {version, manifest, notes: $notes, compatibility}}' module.json)
+          response=$(curl --silent --show-error --fail-with-body \
+            -X POST 'https://foundryvtt.com/_api/packages/release_version/' \
+            -H 'Content-Type: application/json' \
+            -H "Authorization: $FOUNDRY_RELEASE" \
+            --data-binary "$payload")
+          echo "$response" | jq -e '.status == "success"'
