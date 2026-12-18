@@ -6,6 +6,8 @@ test("calendar formatting uses the Foundry 12 Simple Calendar API and falls back
   const app = new SpotlightTrackerApplication();
   globalThis.SimpleCalendar = { api: { formatTimestamp: (value) => ({ date: `Day ${value}`, time: "12:00" }) } };
   assert.equal(app.formatWorldDate(0), "Day 0 12:00");
+  globalThis.SimpleCalendar.api.formatTimestamp = () => "  Custom calendar date  ";
+  assert.equal(app.formatWorldDate(456), "Custom calendar date");
   delete globalThis.SimpleCalendar;
   assert.equal(app.formatWorldDate(123), "");
   assert.equal(app.formatWorldDate(null), "");
